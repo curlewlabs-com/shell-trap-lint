@@ -17,14 +17,10 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from shell_trap_lint.form_base import ToolchainError, check_files, derive_toolchain
 from shell_trap_lint.script_form import judge_script, script_form
 from shell_trap_lint.shfmt_ast import ShfmtUnavailable
-from shell_trap_lint.test_form import (
-    ToolchainError,
-    check_files,
-    derive_toolchain,
-    judge_file,
-)
+from shell_trap_lint.test_form import judge_test
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -47,7 +43,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if not args.test:
             script_form(tools.shfmt)
         findings = check_files(
-            Path.cwd(), args.files, tools, judge_file if args.test else judge_script
+            Path.cwd(), args.files, tools, judge_test if args.test else judge_script
         )
     except (ToolchainError, ShfmtUnavailable) as error:
         print(f"ERROR: shell-trap-lint could not run: {error}", file=sys.stderr)

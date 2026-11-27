@@ -1,8 +1,9 @@
 """The script form: a script's EXIT trap cannot pass a run that stopped short.
 
 After a `set -u` abort, bash 3.2 enters the EXIT trap with a stale `$?` and
-exits 0; test_form.py's header has the mechanism, and its trap
-discovery (wrappers, options, quoting, the numeric EXIT) is the one used here.
+exits 0; test_form.py's header has the mechanism, and the trap discovery it
+describes (trap_discovery.py: wrappers, options, quoting, the numeric EXIT) is
+the one used here.
 
 A script propagates exact exit codes and often has several success exits, so
 its trap keeps a failing status instead of rewriting it, and only an unfinished
@@ -40,6 +41,19 @@ from __future__ import annotations
 
 from functools import cache
 
+from shell_trap_lint.form_base import (
+    HANDLER_NAME,
+    REBINDING_MSG,
+    SPECIAL_QUOTE_MSG,
+    Finding,
+    Toolchain,
+    ToolchainError,
+    completing_handlers,
+    ends_with_check,
+    parse_file,
+    plain_value,
+    rebinding_line,
+)
 from shell_trap_lint.shell_reach import Reach, all_calls, ending_spots, function_hazards
 from shell_trap_lint.shfmt_ast import (
     Node,
@@ -57,19 +71,6 @@ from shell_trap_lint.shfmt_ast import (
     strip_positions,
     walk,
     word_has_expansion,
-)
-from shell_trap_lint.test_form import (
-    HANDLER_NAME,
-    REBINDING_MSG,
-    SPECIAL_QUOTE_MSG,
-    Finding,
-    Toolchain,
-    ToolchainError,
-    completing_handlers,
-    ends_with_check,
-    parse_file,
-    plain_value,
-    rebinding_line,
 )
 from shell_trap_lint.trap_discovery import exit_traps
 
