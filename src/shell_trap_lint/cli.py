@@ -2,8 +2,8 @@
 
     shell-trap-lint [--test] FILE...
 
-Each file is judged by the script form (script_trap_check.py), or with
-`--test` by the test form (cleanup_trap_check.py). Which files are tests is the
+Each file is judged by the script form (script_form.py), or with
+`--test` by the test form (test_form.py). Which files are tests is the
 caller's to say, so the command reads exactly the files it is given. It prints
 one line per finding and exits 1 on any finding; it also exits 1, with the
 reason on stderr, when it could not judge, since a lint that did not run must
@@ -17,14 +17,14 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from shell_trap_lint.cleanup_trap_check import (
+from shell_trap_lint.script_form import judge_script, script_form
+from shell_trap_lint.shfmt_ast import ShfmtUnavailable
+from shell_trap_lint.test_form import (
     ToolchainError,
     check_files,
     derive_toolchain,
     judge_file,
 )
-from shell_trap_lint.script_trap_check import judge_script, script_form
-from shell_trap_lint.shfmt_ast import ShfmtUnavailable
 
 
 def main(argv: Sequence[str] | None = None) -> int:

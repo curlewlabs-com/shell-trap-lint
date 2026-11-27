@@ -1,7 +1,7 @@
 """The script form: a script's EXIT trap cannot pass a run that stopped short.
 
 After a `set -u` abort, bash 3.2 enters the EXIT trap with a stale `$?` and
-exits 0; cleanup_trap_check.py's header has the mechanism, and its trap
+exits 0; test_form.py's header has the mechanism, and its trap
 discovery (wrappers, options, quoting, the numeric EXIT) is the one used here.
 
 A script propagates exact exit codes and often has several success exits, so
@@ -33,26 +33,13 @@ non-zero status before setting the 1. Any other write - an `unset`, an
 body - is reported rather than read. A missing `=1` fails the script, the
 visible direction. Not judged: the rm guard, since a cleanup failure failing a
 script is that script's existing behavior; and, as for unit tests, a function
-a sourced lib defines (cleanup_trap_check.py's out-of-scope list says why).
+a sourced lib defines (test_form.py's out-of-scope list says why).
 """
 
 from __future__ import annotations
 
 from functools import cache
 
-from shell_trap_lint.cleanup_trap_check import (
-    HANDLER_NAME,
-    REBINDING_MSG,
-    SPECIAL_QUOTE_MSG,
-    Finding,
-    Toolchain,
-    ToolchainError,
-    completing_handlers,
-    ends_with_check,
-    parse_file,
-    plain_value,
-    rebinding_line,
-)
 from shell_trap_lint.shell_reach import Reach, all_calls, ending_spots, function_hazards
 from shell_trap_lint.shfmt_ast import (
     Node,
@@ -70,6 +57,19 @@ from shell_trap_lint.shfmt_ast import (
     strip_positions,
     walk,
     word_has_expansion,
+)
+from shell_trap_lint.test_form import (
+    HANDLER_NAME,
+    REBINDING_MSG,
+    SPECIAL_QUOTE_MSG,
+    Finding,
+    Toolchain,
+    ToolchainError,
+    completing_handlers,
+    ends_with_check,
+    parse_file,
+    plain_value,
+    rebinding_line,
 )
 from shell_trap_lint.trap_discovery import exit_traps
 

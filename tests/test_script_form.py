@@ -1,4 +1,4 @@
-"""Tests for script_trap_check.py: an operational script's EXIT trap must fail a
+"""Tests for script_form.py: an operational script's EXIT trap must fail a
 run that stopped short.
 
 Each fixture is one script's text. The forms accepted are the status-keeping
@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import unittest
 
-from shell_trap_lint import cleanup_trap_check as gate
-from shell_trap_lint import script_trap_check as scripts
+from shell_trap_lint import script_form as scripts
+from shell_trap_lint import test_form as gate
 
 TOOLS = gate.derive_toolchain()
 STATUS = '_trap_rc=$?; [ "$RUN_COMPLETE" = 1 ] || [ "$_trap_rc" -ne 0 ] || _trap_rc=1'

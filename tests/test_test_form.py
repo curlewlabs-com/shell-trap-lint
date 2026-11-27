@@ -1,4 +1,4 @@
-"""Tests for cleanup_trap_check.py.
+"""Tests for test_form.py.
 
 Each fixture is the text of one unit test, judged as `shell-trap-lint --test`
 judges it. A case about the rm guard asserts only the rm and fail-closed findings
@@ -15,7 +15,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from shell_trap_lint import cleanup_trap_check as gate
+from shell_trap_lint import test_form as gate
 from shell_trap_lint.shfmt_ast import ShellParseError, parse_shell
 
 GUARDED = 'rm -rf "$D" || echo WARN >&2'
