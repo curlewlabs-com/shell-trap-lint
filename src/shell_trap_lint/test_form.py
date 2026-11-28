@@ -123,10 +123,9 @@ Handled here (which call installs an EXIT trap is trap_discovery.py's to read):
   * A file or a body shfmt cannot parse: reported. So is one holding a
     `$"..."` or `$'...'` string, which bash rewrites before the command runs,
     so no word in it can be read as written (shfmt_ast.special_quote_line).
-  * The `||` operator's AST constant and the canonical check's AST are derived
-    at run time from known snippets, so an shfmt upgrade that renames or retypes
-    them cannot turn every trap into "guarded"; failing to derive either stops
-    the gate (form_base.derive_toolchain).
+  * The toolchain derives the guard token and canonical check from the selected
+    shfmt so it can recognize both in that parser's output
+    (form_base.derive_toolchain).
 Out of scope, each fail-open and named:
   * Teardown verbs other than `rm` (`rmdir`, `find -delete`), and wrappers
     other than `command`, `exec` and `env` (`nice`, `timeout`, `xargs`): each a

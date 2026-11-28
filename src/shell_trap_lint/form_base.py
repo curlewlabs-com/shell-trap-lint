@@ -131,11 +131,11 @@ class Toolchain:
 def derive_toolchain(shfmt: str = "shfmt") -> Toolchain:
     """The AST shapes this gate compares against, read from shfmt itself.
 
-    A hardcoded `||` constant that stopped matching would mark every `rm`
-    guarded, and the type is not ours to assume: shfmt emitted `12` through
-    v3.13.1 and `"||"` from v3.14.0. The canonical check parsed here moves with
-    any upgrade that reshapes the AST. Failing to derive either stops the gate,
-    since a constant that matches nothing checks nothing."""
+    A hardcoded `||` token that stopped matching would report even guarded
+    `rm` calls as unguarded. shfmt emitted `12` through v3.13.1 and `"||"`
+    from v3.14.0. The canonical check parsed here moves with any upgrade that
+    reshapes the AST. Failing to derive either stops the gate before it judges
+    any file."""
     try:
         or_tree = parse_shell("a || b\n", shfmt)
         canon_tree = parse_shell(CANONICAL_CHECK + "\n", shfmt)
