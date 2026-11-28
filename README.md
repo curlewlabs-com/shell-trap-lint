@@ -57,9 +57,15 @@ record. This lint checks that every EXIT trap does both, in one exact form.
 It needs Python 3.12 or newer and `shfmt`, from `PATH` unless `--shfmt`
 names one. It has no Python dependencies.
 
-```sh
-pip install git+https://github.com/curlewlabs-com/shell-trap-lint@v0.2.0
+Copy the exact pip command from the
+[latest release notes](https://github.com/curlewlabs-com/shell-trap-lint/releases/latest).
+The template below shows where the release tag goes.
 
+```sh
+pip install 'git+https://github.com/curlewlabs-com/shell-trap-lint@<tag>'
+```
+
+```sh
 shell-trap-lint deploy.sh scripts/*.sh   # scripts
 shell-trap-lint --test tests/*.sh        # tests
 shell-trap-lint --shfmt tools/shfmt --test tests/*.sh   # this shfmt
