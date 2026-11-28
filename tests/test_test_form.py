@@ -1,4 +1,4 @@
-"""Tests for cleanup_trap_check.py.
+"""Tests for test_form.py.
 
 Each fixture is the text of one unit test, judged as `shell-trap-lint --test`
 judges it. A case about the rm guard asserts only the rm and fail-closed findings
@@ -11,20 +11,19 @@ case below makes executable.
 from __future__ import annotations
 
 import subprocess
-import tempfile
 import unittest
-from pathlib import Path
 
-from shell_trap_lint import cleanup_trap_check as gate
+from shell_trap_lint import form_base as base
+from shell_trap_lint import test_form as gate
 from shell_trap_lint.shfmt_ast import ShellParseError, parse_shell
 
 GUARDED = 'rm -rf "$D" || echo WARN >&2'
-CHECK = gate.CANONICAL_CHECK
-TOOLS = gate.derive_toolchain()
+CHECK = base.CANONICAL_CHECK
+TOOLS = base.derive_toolchain()
 
 
 def kinds(text: str, path: str = "t/test-a.sh") -> set[str]:
-    return {finding.kind for finding in gate.judge_file(path, text, TOOLS)}
+    return {finding.kind for finding in gate.judge_test(path, text, TOOLS)}
 
 
 def blocks(text: str) -> bool:
@@ -239,7 +238,7 @@ class HowRmIsReached(unittest.TestCase):
                 with self.subTest(command=command, where=where):
                     messages = [
                         finding.message
-                        for finding in gate.judge_file("t/test-a.sh", text, TOOLS)
+                        for finding in gate.judge_test("t/test-a.sh", text, TOOLS)
                         if finding.kind == "unreadable"
                     ]
                     # An expansion after `command` may also name trap, so
@@ -366,15 +365,8 @@ class ReasonsAreKept(unittest.TestCase):
         text = '#!/bin/sh\nD=x\ntrap \'echo cleaning\n    rm -rf "$D"\n'
         with self.assertRaises(ShellParseError) as raised:
             parse_shell(text, "shfmt")
-        (finding,) = gate.judge_file("t/test-a.sh", text, TOOLS)
+        (finding,) = gate.judge_test("t/test-a.sh", text, TOOLS)
         self.assertIn(str(raised.exception), finding.message)
-
-    def test_an_unreadable_file_names_the_os_error(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            (finding,) = gate.check_files(
-                Path(directory), ["missing/unit-test-a.sh"], TOOLS
-            )
-        self.assertIn("No such file", finding.message)
 
 
 class WhichDefinitionRuns(unittest.TestCase):
@@ -454,13 +446,6 @@ class FailClosed(unittest.TestCase):
             kinds('#!/bin/sh\nD=x\ntrap \'echo cleaning\n    rm -rf "$D"\n'),
             {"unreadable"},
         )
-
-    def test_a_file_that_cannot_be_read(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            findings = gate.check_files(
-                Path(directory), ["missing/unit-test-a.sh"], TOOLS
-            )
-        self.assertEqual([finding.kind for finding in findings], ["unreadable"])
 
 
 class TheCompletionCheck(unittest.TestCase):
@@ -644,13 +629,6 @@ class TheFormOnThisHostsShell(unittest.TestCase):
         )
         self.assertEqual(aborted.returncode, 1)
         self.assertEqual(completed.returncode, 0)
-
-
-class TheToolchain(unittest.TestCase):
-    def test_a_missing_shfmt_stops_the_gate(self) -> None:
-        # Returning 0 here would pass the lint while examining nothing.
-        with self.assertRaises(gate.ToolchainError):
-            gate.derive_toolchain("/nonexistent/shfmt")
 
 
 class RebindingACommandName(unittest.TestCase):

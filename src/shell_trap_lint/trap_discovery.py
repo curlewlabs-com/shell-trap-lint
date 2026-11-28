@@ -1,11 +1,11 @@
 """Which calls in a shell file install an EXIT trap, read from shfmt's AST.
 
-The trap gates start here: cleanup_trap_check.py for unit tests and
-script_trap_check.py for operational scripts judge each trap exit_traps
+The trap gates start here: test_form.py for unit tests and
+script_form.py for operational scripts judge each trap exit_traps
 returns, and report each finding it raises about a call this reading cannot
 tell apart from a trap install. What counts as reaching the `trap` builtin,
 naming EXIT, and an unreadable action or signal list is policy, which
-cleanup_trap_check.py's header states; this module carries it out.
+test_form.py's header states; this module carries it out.
 """
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ def _may_name_exit(word: Node) -> bool:
     expansions hold - `"${P}EXIT"`, `"E${MID}IT"`, or pieces drawn only from
     _ZERO's characters, as `" $Z"` is. An argument built wholly from parameter
     expansions and command substitutions is no evidence either way
-    (cleanup_trap_check.py's out-of-scope list says why); one built from any
+    (test_form.py's out-of-scope list says why); one built from any
     other expansion - arithmetic (`$((0))`), an extended glob (`@(EXIT)`), a
     part type this reading does not know - may name EXIT."""
     if word_kind(word) == "static":

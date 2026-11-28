@@ -1,8 +1,9 @@
 """The script form: a script's EXIT trap cannot pass a run that stopped short.
 
 After a `set -u` abort, bash 3.2 enters the EXIT trap with a stale `$?` and
-exits 0; cleanup_trap_check.py's header has the mechanism, and its trap
-discovery (wrappers, options, quoting, the numeric EXIT) is the one used here.
+exits 0; test_form.py's header has the mechanism, and the trap discovery it
+describes (trap_discovery.py: wrappers, options, quoting, the numeric EXIT) is
+the one used here.
 
 A script propagates exact exit codes and often has several success exits, so
 its trap keeps a failing status instead of rewriting it, and only an unfinished
@@ -33,14 +34,14 @@ non-zero status before setting the 1. Any other write - an `unset`, an
 body - is reported rather than read. A missing `=1` fails the script, the
 visible direction. Not judged: the rm guard, since a cleanup failure failing a
 script is that script's existing behavior; and, as for unit tests, a function
-a sourced lib defines (cleanup_trap_check.py's out-of-scope list says why).
+a sourced lib defines (test_form.py's out-of-scope list says why).
 """
 
 from __future__ import annotations
 
 from functools import cache
 
-from shell_trap_lint.cleanup_trap_check import (
+from shell_trap_lint.form_base import (
     HANDLER_NAME,
     REBINDING_MSG,
     SPECIAL_QUOTE_MSG,

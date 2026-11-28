@@ -1,4 +1,4 @@
-"""Tests for script_trap_check.py: an operational script's EXIT trap must fail a
+"""Tests for script_form.py: an operational script's EXIT trap must fail a
 run that stopped short.
 
 Each fixture is one script's text. The forms accepted are the status-keeping
@@ -10,10 +10,10 @@ from __future__ import annotations
 
 import unittest
 
-from shell_trap_lint import cleanup_trap_check as gate
-from shell_trap_lint import script_trap_check as scripts
+from shell_trap_lint import form_base as base
+from shell_trap_lint import script_form as scripts
 
-TOOLS = gate.derive_toolchain()
+TOOLS = base.derive_toolchain()
 STATUS = '_trap_rc=$?; [ "$RUN_COMPLETE" = 1 ] || [ "$_trap_rc" -ne 0 ] || _trap_rc=1'
 SCRIPT_TRAP = f'trap \'{STATUS}; rm -f "$T"; exit "$_trap_rc"\' EXIT'
 
@@ -238,7 +238,7 @@ class SuccessBoundaries(unittest.TestCase):
 
     def test_writes_inside_a_trap_body(self) -> None:
         # The file's tree holds an inline body as a string.
-        unit = f"trap ':; SUITE_COMPLETE=1; {gate.CANONICAL_CHECK}' EXIT"
+        unit = f"trap ':; SUITE_COMPLETE=1; {base.CANONICAL_CHECK}' EXIT"
         status = f"trap '{STATUS}; RUN_COMPLETE=1; exit \"$_trap_rc\"' EXIT"
         for sentinel, trap in (("SUITE_COMPLETE", unit), ("RUN_COMPLETE", status)):
             with self.subTest(sentinel=sentinel):
@@ -278,7 +278,7 @@ class TheUnitTestForm(unittest.TestCase):
     script form."""
 
     def test_a_handler_or_inline_check_passes(self) -> None:
-        check = gate.CANONICAL_CHECK
+        check = base.CANONICAL_CHECK
         handler = f'cleanup() {{\n    rm -f "$T"\n    {check}\n}}\n'
         self.assertEqual(
             kinds(f"#!/bin/sh\nSUITE_COMPLETE=0\n{handler}trap cleanup EXIT\n"), set()
@@ -289,7 +289,7 @@ class TheUnitTestForm(unittest.TestCase):
     def test_an_early_end_before_the_check(self) -> None:
         # The check ends the code, so anything that can end it first - in the
         # handler, the inline body, or a helper either calls - skips it.
-        check = gate.CANONICAL_CHECK
+        check = base.CANONICAL_CHECK
         for early in ("exit 0", "exec true", 'eval "$X"', ". ./lib.sh", '"$CMD" x'):
             helper = f"helper() {{\n    {early}\n}}\n"
             cases = {
@@ -306,7 +306,7 @@ class TheUnitTestForm(unittest.TestCase):
         # In the handler or the inline body a `return` is read as ending the
         # trap (shell_reach.ending_spots says why); in a helper the handler
         # calls, it only returns to the handler, which still runs its check.
-        check = gate.CANONICAL_CHECK
+        check = base.CANONICAL_CHECK
         handler = f"cleanup() {{\n    return 0\n    {check}\n}}\ntrap cleanup EXIT"
         inline = f"trap 'return 0; {check}' EXIT"
         helper = f"helper() {{\n    return 0\n}}\ncleanup() {{\n    helper\n    {check}\n}}\ntrap cleanup EXIT"

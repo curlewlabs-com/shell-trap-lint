@@ -132,7 +132,7 @@ class ARunTimeCommand(unittest.TestCase):
         # Arguments whose literal pieces cannot become EXIT, or a command that
         # is a path, install no EXIT trap whatever the expansion holds. An
         # argument built wholly from parameter expansions and command
-        # substitutions is out of scope (cleanup_trap_check.py's header says
+        # substitutions is out of scope (test_form.py's header says
         # why); any other wholly expanded one is not.
         for call in (
             '"$CMD" a b',
